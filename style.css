@@ -1,8 +1,3 @@
-:root {
-  --board-size: 269px;
-  --board-top: 39px;
-}
-
 @font-face {
   font-family: Genshin;
   src: url('genshin.ttf');
@@ -12,8 +7,19 @@ body {
   margin: 0;
   padding: 0;
   color: #eee;
-  background-color: #002;
+  background-color: #080e1c;
   font-family: Genshin, sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+
+.container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  container-type: size;
 }
 
 .backdrop {
@@ -21,23 +27,28 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  width: min(181cqh, 100cqw);
+  height: min(55cqw, 100cqh);
   background-image: url('img/board.png');
-  width: 640px;
-  height: 352px;
-  user-select: none;
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  container-type: size;
 }
 
 .controls {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 0;
+  right: 0;
+  padding: 0.5cqh;
+  font-size: 5cqh;
 }
 
 .controls > div {
   display: inline-block;
   position: relative;
-  width: 1.5em;
-  height: 1.5em;
+  width: 7cqh;
+  height: 7cqh;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -52,7 +63,7 @@ body {
   transition: filter 0.25s ease-in-out;
 }
 
-.controls>div:hover .icon {
+.controls > div:hover .icon {
   filter: grayscale(1) contrast(0) brightness(200%);
 }
 
@@ -70,12 +81,12 @@ body {
   top: 50%;
   transform: translateY(-50%);
   left: 0;
-  width: 11em;
+  width: 36cqh;
   background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(6px);
-  border-radius: 0 1em 1em 0;
-  padding: 1em;
-  font-size: 0.7em;
+  backdrop-filter: blur(2cqh);
+  border-radius: 0 3cqh 3cqh 0;
+  padding: 3cqh;
+  font-size: 3cqh;
 }
 
 .config.hidden {
@@ -84,9 +95,9 @@ body {
 
 .config h1 {
   margin: 0 0 0.5em 0;
-  font-size: 1.2em;
   text-align: center;
   color: #0ff;
+  font-size: 5cqh;
 }
 
 .config .panel {
@@ -108,10 +119,11 @@ button {
   background-color: rgba(0, 0, 0, 0.5);
   box-sizing: border-box;
   border: none;
-  border-radius: 0.5em;
-  margin: 0 2px;
-  font-size: 1em;
+  border-radius: 1.5cqh;
+  margin: 1cqh 0;
+  padding: 0.5cqh 2cqh;
   cursor: pointer;
+  font-size: 3cqh;
 }
 
 button:hover:not(:disabled) {
@@ -126,6 +138,8 @@ button:disabled {
 
 button img {
   vertical-align: middle;
+  width: 4cqh;
+  height: 4cqh;
 }
 
 button label {
@@ -156,14 +170,15 @@ button label {
 }
 
 .config .start {
-  font-size: 1.5em;
-  padding: 0.25em 1em;
+  font-size: 7cqh;
+  padding: 2cqh 5cqh;
 }
 
 .board {
+  --board-size: 76cqh;
   position: absolute;
-  top: var(--board-top);
-  left: 188px;
+  top: 11cqh;
+  left: 53.7cqh;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
@@ -176,6 +191,7 @@ button label {
   width: 100%;
   background-repeat: no-repeat;
   background-position: center;
+  background-size: 12cqh auto;
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.25s ease-in-out;
@@ -223,18 +239,17 @@ button label {
 
 .talk {
   position: absolute;
-  bottom: 24px;
-  right: 12px;
-  width: 132px;
-  background-position: bottom center;
-  background-repeat: no-repeat;
+  bottom: 0;
+  right: 0;
+  width: 40cqh;
+  padding: 1cqh;
+  font-size: 3cqh;
 }
 
 .talk .subtitles:not(:empty) {
   padding: 0.5em 1em;
   background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(3px);
-  font-size: 0.8em;
   border-radius: 0.5em;
 }
 
@@ -242,15 +257,20 @@ button label {
   text-align: center;
 }
 
+.talk .avatar img {
+  width: 25cqh;
+  height: 25cqh;
+}
+
 .status {
-  font-size: 2em;
   position: absolute;
-  bottom: 0;
+  bottom: 2cqh;
   left: 0;
   width: 100%;
+  font-size: 8cqh;
   text-align: center;
   color: #fff;
-  text-shadow: 0 0 6px #000;
+  text-shadow: 0 0 2cqh #000;
   opacity: 0;
   transition: opacity 0.5s ease-in-out;
 }
@@ -259,17 +279,30 @@ button label {
   opacity: 1;
 }
 
-.legal {
+.fineprint {
   position: absolute;
-  top: 100%;
+  bottom: 1cqh;
   left: 0;
-  width: 100%;
-  text-align: center;
-  color: #fff;
-  opacity: 0.1;
-  font-size: 0.6em;
+  color: #555;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2cqh);
+  font-size: 2cqh;
+  padding: 0.5cqh 2cqh;
+  border-radius: 0 1cqh 1cqh 0;
+  opacity: 0.5;
+  transition: opacity 0.5s ease-in-out;
 }
 
-.legal a:link, .legal a:visited, .legal a:hover, .legal a:active {
-  color: #fff;
+.fineprint:hover {
+  opacity: 1;
+}
+
+.fineprint a:link, .fineprint a:visited {
+  color: #999;
+  text-decoration: none;
+}
+
+.fineprint a:active, .fineprint a:hover {
+  color: #0ff;
+  text-decoration: underline;
 }

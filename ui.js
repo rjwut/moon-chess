@@ -15,6 +15,9 @@ const IDLE_DELAY_MS = 15_000;
 const STARE_DELAY_MS = 5_000;
 const BOT_MOVE_DELAY_MS = 2_000;
 const PLAY_VO_CHANCE = 0.3;
+const LEGAL_NOTICE = `Genshin Impact images and audio are © HoYoverse. All rights reserved.
+Used in compliance with HoYoverse's fan content policy.
+HoYoverse and Genshin Impact are trademarks, services marks, or registered trademarks of HoYoverse.`;
 
 /**
  * The main UI management class.
@@ -25,7 +28,6 @@ class Ui {
   #bot;
   #configUi;
   #statusEl;
-  #fullscreen;
   #engine;
   #commentTimer;
 
@@ -60,6 +62,9 @@ class Ui {
     });
     avatar.addEventListener('mouseout', () => {
       this.#clearPendingComment();
+    });
+    doc.querySelector('.legal').addEventListener('click', () => {
+      window.alert(LEGAL_NOTICE);
     });
   }
 
