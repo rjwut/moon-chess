@@ -161,7 +161,10 @@ class Audio {
   #onUserActivation() {
     this.#activated = true;
     this.#bgMusicEl.src = 'audio/bgmusic.mp3';
-    this.#bgMusicEl.play();
+
+    if (!this.#bgMusicMuted) {
+      this.#bgMusicEl.play();
+    }
   }
 
   /**
