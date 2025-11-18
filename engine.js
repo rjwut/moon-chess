@@ -1,5 +1,5 @@
-const MAGIC_SQUARE = Object.freeze([ 2, 7, 6, 9, 5, 1, 4, 3, 8 ]);
-const WINNING_SUM = 15;
+import { MAGIC_SQUARE } from './magic-square.js';
+
 const MAX_MARKS_PER_PLAYER = 3;
 const MARKS_LIMIT = MAX_MARKS_PER_PLAYER * 2;
 const Keys = Object.freeze({ EMPTY: ' ', X: 'X', O: 'O' });
@@ -23,6 +23,9 @@ const DEFAULT_OPTIONS = Object.freeze({
  * │ 6 │ 7 │ 8 │
  * └───┴───┴───┘
  * ```
+ *
+ * The players are represented by the strings `'X'` and `'O'`. An empty square is represented by the
+ * string `' '` (empty string).
  */
 class MoonChess {
   static Keys = Keys;
@@ -139,27 +142,14 @@ class MoonChess {
    * not including any that is about to be removed.
    *
    * @param {string} player the player whose marks are to be retrieved (`'X'` or `'O'`)
+   * @param {boolean} includeToBeRemoved whether to include the mark that is about to be removed
    * @returns {number[]} the indices of that player's marks
    */
-  getPlayerMarks(player) {
+  getPlayerMarks(player, includeToBeRemoved = false) {
     const toBeRemoved = this.toBeRemoved;
     return this.#squares
       .map((mark, index) => (mark === player ? index : null))
-      .filter(mark => mark !== null && mark !== toBeRemoved);
-  }
-
-  /**
-   * Given the indices of two squares, returns the index of the third square that would complete a
-   * winning line with them, or `null` if no such square exists.
-   *
-   * @param {number} index1 the index of the first square
-   * @param {number} index2 the index of the second square
-   * @returns {number|null} the index of the third square, or `null` if none exists
-   */
-  getLine(index1, index2) {
-    const target = 15 - MAGIC_SQUARE[index1] - MAGIC_SQUARE[index2];
-    const targetIndex = MAGIC_SQUARE.indexOf(target);
-    return targetIndex !== -1 ? targetIndex : null;
+      .filter(mark => mark !== null && (includeToBeRemoved || mark !== toBeRemoved));
   }
 
   /**
@@ -171,6 +161,7 @@ class MoonChess {
    * @throws {Error} if the square is already occupied
    * @returns {number|null} the index of the square where the oldest mark was removed, or `null` if
    * no mark was removed
+   * @see [MAGIC_SQUARE.md](MAGIC_SQUARE.md) for an explanation of how the win condition is detected
    */
   play(index) {
     if (this.#winner !== null) {
@@ -191,13 +182,9 @@ class MoonChess {
       this.#squares[removed] = Keys.EMPTY;
     }
 
-    // Determine if there's a winner. We do this by treating the board as a
-    // [magic square](https://en.wikipedia.org/wiki/Magic_square). If the player has exactly three
-    // marks on the board and the values of the marked squares sum to 15, they have won.
-    const indices = MAGIC_SQUARE.filter((_, idx) => this.#squares[idx] === this.#toPlay);
-    const sum = indices.reduce((sum, value) => sum + value, 0);
+    const indices = this.getPlayerMarks(this.#toPlay, true);
 
-    if (indices.length === 3 && sum === WINNING_SUM) {
+    if (MAGIC_SQUARE.isWin(indices)) {
       // A player has won
       this.#winner = this.#toPlay;
       this.#toPlay = null;

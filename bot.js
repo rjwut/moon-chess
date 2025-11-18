@@ -1,9 +1,12 @@
 import { MoonChess } from './engine.js';
+import { MAGIC_SQUARE } from './magic-square.js';
 
-const MAGIC_SQUARE = Object.freeze([ 8, 1, 6, 3, 5, 7, 4, 9, 2 ]);
-const CENTER_VALUE = 5;
-const CORNER_VALUES = [ 8, 6, 4, 2 ];
+const CENTER = 4;
+const CORNERS = [ 0, 2, 6, 8 ];
 
+/**
+ * Class that handles Columbina's play.
+ */
 class Bot {
   #engine;
   #strength;
@@ -12,14 +15,11 @@ class Bot {
   /**
    * Sets up the `Bot` instance. This is the logic that handles Columbina's play.
    *
-   * Each time `move()` is called, the bot will select a random number between `0` and `1`. If the
-   * random number is less than the configured `strength`, the bot will pick an optimal move.
-   * Otherwise, it will select a random valid move.
-   *
    * @param {MoonChess} engine the game engine instance
-   * @param {number} strength the strength of the bot's play, as a value between `0` (always random)
-   * and `1` (always optimal)
-   * @param {*} moveListener
+   * @param {number} strength the strength of the bot's play, as a value between `0` (always random,
+   * never optimal) and `1` (always optimal)
+   * @param {Function} moveListener a function that will be invoked when the bot wants to make a
+   * move, passing in the index of the square to play
    */
   constructor(engine, strength, moveListener) {
     this.#engine = engine;
@@ -29,6 +29,10 @@ class Bot {
 
   /**
    * Determines what square the bot wants to play, and notifies the move listener.
+   *
+   * Each time `move()` is called, the bot will select a random number between `0` and `1`. If the
+   * random number is less than the configured `strength`, the bot will pick an optimal move.
+   * Otherwise, it will randomly select a different valid move.
    */
   move() {
     const strongest = this.#determineStrongestMove();
@@ -72,99 +76,59 @@ class Bot {
    * @returns {number} the index of the strongest move
    */
   #determineStrongestMove() {
-    let columbina = toMagicSquareValues(
-      this.#engine.getPlayerMarks(MoonChess.Keys.X)
-    );
-    const validMoves = toMagicSquareValues(this.#engine.validMoves);
+    let columbina = this.#engine.getPlayerMarks(MoonChess.Keys.X);
+    const validMoves = this.#engine.validMoves;
 
     // Take winning move if available
-    const win = findWin(columbina, validMoves);
+    const win = MAGIC_SQUARE.findWin(columbina, validMoves);
 
     if (win !== null) {
-      console.log('Taking winning move at ' + win);
       return win;
     }
 
     // Block the opponent's winning move if available
-    const traveler = toMagicSquareValues(
-      this.#engine.getPlayerMarks(MoonChess.Keys.O)
-        .filter(index => index !== this.#engine.toBeRemoved)
-    );
-
-    const block = findWin(traveler, validMoves);
+    const traveler = this.#engine.getPlayerMarks(MoonChess.Keys.O);
+    const block = MAGIC_SQUARE.findWin(traveler, validMoves);
 
     if (block !== null) {
-      console.log('Blocking opponent\'s winning move at ' + block);
       return block;
     }
 
-    let considered = validMoves.filter(
-      validValue => columbina.find(
-        myValue => !traveler.includes(15 - validValue - myValue)
-      )
-    );
+    // Find all moves that create win opportunities
+    let considered = [];
+    const playOrder = this.#engine.playOrder;
+
+    if (playOrder.length === 5) {
+      const existingIndex = playOrder[3];
+      considered = validMoves.filter(
+        move => MAGIC_SQUARE.moveCreatesWinOpportunity(move, existingIndex, traveler)
+      );
+    }
 
     if (!considered.length) {
+      // No move can create a win opportunity, so consider all valid moves
       considered = validMoves;
     }
 
-    let moveValue;
+    let move;
 
-    if (considered.includes(CENTER_VALUE) && traveler.length !== 0) {
-      moveValue = CENTER_VALUE;
+    if (considered.includes(CENTER) && traveler.length !== 0) {
+      move = CENTER;
     } else {
-      const cornerValues = considered.filter(value => CORNER_VALUES.includes(value));
-      moveValue = chooseRandom(cornerValues.length ? cornerValues : considered);
+      const corners = considered.filter(value => CORNERS.includes(value));
+      move = chooseRandom(corners.length ? corners : considered);
     }
 
-    const moveIndex = MAGIC_SQUARE.indexOf(moveValue);
-    console.log('Taking square at ' + moveIndex);
-    return moveIndex;
-  }
-
-  /**
-   * Given the indexes of a player's marks, determines if there is a winning move available to that
-   * player.
-   *
-   * @param {number[]} attacker the indices of the attacking player's marks
-   * @param {number[]} validMoves the indices of the empty squares
-   * @returns {number|null} the index of the winning move, or `null` if none found
-   */
-  #findWinningMove(attacker, validMoves) {
-    console.log('Attacker\'s marks', attacker);
-
-    if (attacker.length !== 2) {
-      return null;
-    }
-
-    const winningMove = this.#engine.getLine(...attacker);
-
-    if (winningMove !== null) {
-      console.log('Winning move would be at ' + winningMove);
-      console.log('Valid moves', validMoves);
-    }
-
-    return validMoves.includes(winningMove) ? winningMove : null;
+    return move;
   }
 }
 
-const toMagicSquareValues = indices => indices.map(index => MAGIC_SQUARE[index]);
-
-const findWin = (attackerValues, validValues) => {
-  if (attackerValues.length !== 2) {
-    return null;
-  }
-
-  const win = 15 - attackerValues[0] - attackerValues[1];
-  return validValues.includes(win) ? MAGIC_SQUARE.indexOf(win) : null;
-};
-
 /**
- * Chooses a random index from the given list of indices.
+ * Chooses a random value from the given array.
  *
- * @param {number} indices indices to choose from
- * @returns {number} the chosen index
+ * @param {number[]} values the values to choose from
+ * @returns {number} the chosen value
  */
-const chooseRandom = indices => indices[Math.floor(Math.random() * indices.length)];
+const chooseRandom = values => values[Math.floor(Math.random() * values.length)];
 
 export { Bot };
